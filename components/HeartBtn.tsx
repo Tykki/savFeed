@@ -1,9 +1,14 @@
 import { firestore, auth } from "@/libs/firebase";
-import { increment, writeBatch, doc, } from "firebase/firestore";
+import { increment, writeBatch, doc, DocumentReference, DocumentData } from "firebase/firestore";
 import { useDocument } from "react-firebase-hooks/firestore";
 
+// 1. Define the interface for your props
+interface HeartProps {
+  postRef: DocumentReference<DocumentData>;
+}
+
 // Allow users to heart or like a post
-export default function Heart({postRef}){
+export default function Heart({postRef}: HeartProps){
     const uid = auth.currentUser?.uid
     const heartRef = uid ? doc(firestore, postRef.path, 'hearts', uid) : null
 

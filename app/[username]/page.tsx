@@ -4,12 +4,13 @@ import { getUserWithUsername, postToJSON } from "@/libs/firebase";
 import { collection, where, orderBy, limit, query, getDocs } from "firebase/firestore";
 import { notFound } from "next/navigation";
 import { constructMetadata } from '@/libs/metadata'
+import { Metadata } from "next";
 
 interface PageProps {
     params: Promise<{username: string}>;
 }
 
-export async function generateMetadata({params}: props){
+export async function generateMetadata({params}: PageProps): Promise<Metadata> {
     const {username} = await params
     return constructMetadata(`${username}'s Profile Feed`)
 }
@@ -38,7 +39,7 @@ export default async function UserProfilePage({params}:PageProps) {
     return (
         <main>
             <UserProfile user={user} />
-            <PostFeed posts={posts} />
+            <PostFeed posts={posts} admin={false} />
         </main>
     )
 }

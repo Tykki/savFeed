@@ -56,20 +56,26 @@ export default function Enter() {
     const onSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
 
+      // 1. Guard check: Ensure user actually exists and has a uid
+      if (!user || !('uid' in user)) {
+        console.error("No authenticated user found");
+        return;
+      }
+
       // Instantiate batch
       const batch = writeBatch(firestore);
 
       // Create refs for both documents
-      const userDoc = doc(firestore, 'users', user!.uid);
+      const userDoc = doc(firestore, 'users', user.uid);
       const usernameDoc = doc(firestore, 'usernames', formValue);
 
       // Commit both docs together as a batch write.
       batch.set(userDoc, {
         username: formValue,
-        photoURL: user!.photoURL,
-        displayName: user!.displayName,
+        photoURL: user.photoURL,
+        displayName: user.displayName,
       });
-      batch.set(usernameDoc, { uid: user!.uid });
+      batch.set(usernameDoc, { uid: user.uid });
       await batch.commit();
     }
     const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {

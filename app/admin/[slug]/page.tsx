@@ -23,9 +23,10 @@ export default function AdminPostEdit(){
 function PostManager() {
     const [preview, setPreview] = useState(false)
     const params = useParams()
-    const slug = params?.slug
-    const ref = doc(firestore, 'users', auth.currentUser?.uid, 'posts', slug)
-    const [post] = useDocumentData(ref)
+    const slug = params?.slug as string
+    const uid = auth.currentUser?.uid
+    const postRef = (uid && slug) ? doc(firestore, 'users', uid, 'posts', slug) : null
+    const [post] = useDocumentData(postRef)
 
 
     return(
@@ -37,7 +38,7 @@ function PostManager() {
                         <p>ID: {post.slug}</p>
 
                         <PostForm 
-                            ref={ref}
+                            postRef={postRef}
                             preview={preview}
                             defaultValues={post}
                         />
@@ -58,11 +59,22 @@ function PostManager() {
     )
 }
 
-function PostForm({ defaultValues, ref, preview}){
+interface PostFormProps {
+    defaultValues: any;
+    postRef: any;
+    preview: boolean
+}
+
+interface PostFormData {
+  content: string;
+  published: boolean;
+}
+
+function PostForm({ defaultValues, postRef, preview}: PostFormProps){
     const { register, handleSubmit, reset, watch, formState, } = useForm({ defaultValues, mode: 'onChange' })
     const { isValid, isDirty } = formState
-    const updatePost = async ({ content, published }) => {
-        await updateDoc(ref, {
+    const updatePost = async ({ content, published }: PostFormData) => {
+        await updateDoc(postRef, {
             content,
             published,
             updatedAt: serverTimestamp()
@@ -87,7 +99,7 @@ function PostForm({ defaultValues, ref, preview}){
                     maxLength: { value: 20000, message: 'Content is too long' },
                     minLength: { value: 30, message: 'Content is too short' },
                 })}></textarea>
-                {formState.errors.content && <p className="text-danger">{formState.errors.content.message}</p>}
+                {formState.errors.content && (<p className="text-danger">{String(formState.errors.content.message || 'Invalid Input')}</p>)}
                 <fieldset>
                     <input className={styles.checkbox} type="checkbox" {...register('published')} />
                     <label>Published</label>

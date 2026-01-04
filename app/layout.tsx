@@ -5,6 +5,11 @@ import { Toaster } from 'react-hot-toast';
 import AuthProvider from "@/libs/context";
 
 export const metadata: Metadata = {
+   metadataBase: new URL(
+    process.env.NODE_ENV === 'production' 
+      ? 'https://sav-feed.vercel.app' 
+      : 'http://localhost:3000'
+  ),
   title: {
     default: "Savage Feed",
     template: '%s | Savage Feed'

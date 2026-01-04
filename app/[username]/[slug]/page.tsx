@@ -35,6 +35,7 @@ export default async function Post({params}: props) {
     const postDoc = (await getDoc(postRef))
     if (!postDoc.exists()) notFound()
     const post = postToJSON(postDoc)  
+    if (!post) notFound()
     const path = postRef.path
         
     return (

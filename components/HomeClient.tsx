@@ -5,9 +5,15 @@ import { useState } from "react"
 import { firestore, postToJSON } from "@/libs/firebase";
 import PostFeed from "./PostFeed";
 import Loader from "./Loader";
+import { PostData } from "@/types";
 
 
-export default function HomeClient({initialPosts}){
+// 2. Define the props interface for the component
+interface HomeClientProps {
+  initialPosts: PostData[];
+}
+
+export default function HomeClient({initialPosts}: HomeClientProps){
     const LIMIT = 1
     const [posts, setPosts] = useState(initialPosts)
     const [loading, setLoading] = useState(false)
@@ -27,7 +33,7 @@ export default function HomeClient({initialPosts}){
             limit(LIMIT)
         )
 
-        const newPosts = (await getDocs(q)).docs.map(doc => doc.data())
+        const newPosts = (await getDocs(q)).docs.map(postToJSON) as PostData[]
         setPosts(posts.concat(newPosts))
         setLoading(false)
         if (newPosts.length < LIMIT) {
@@ -38,7 +44,7 @@ export default function HomeClient({initialPosts}){
 
     return (
         <main>
-            <PostFeed posts={posts} />
+            <PostFeed posts={posts} admin={false}/>
 
             {!loading && !postsEnd && <button onClick={getMorePosts}>Load More</button>}
 

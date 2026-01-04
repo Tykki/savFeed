@@ -12,7 +12,7 @@ export default async function Home() {
     limit(LIMIT)
   )
 
-  const posts = ((await getDocs(postsQuery)).docs.map(postToJSON))
+  const posts = ((await getDocs(postsQuery)).docs.map(postToJSON).filter((post) => post !== null))
   
   return (
     <main>

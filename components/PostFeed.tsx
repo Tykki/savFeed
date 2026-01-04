@@ -1,6 +1,7 @@
 import  Link from "next/link";
+import { PostData } from "@/types";
 
-export default function PostFeed({ posts, admin }: { posts: any[], admin?: boolean }) {
+export default function PostFeed({ posts, admin }: { posts: any[], admin: boolean }) {
     return posts ? posts.map((post) => <PostItem post={post} key={post.slug} admin={admin} />) : null;
 }
 

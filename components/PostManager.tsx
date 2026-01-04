@@ -1,15 +1,21 @@
 'use client';
 
 import { doc } from 'firebase/firestore';
-import { firestore } from '@/libs/firebase';
+import { firestore, auth } from '@/libs/firebase';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import PostContent from '@/components/PostContent';
 import AuthCheck from '@/components/AuthCheck';
 import HeartBtn from '@/components/HeartBtn';
 import styles from '@/app/[username]/[slug]/page.module.css';
 import Link from 'next/link';
+import { PostData } from '@/types/index';
 
-export default function PostManager({ post: serverPost, path }) {
+interface PostManagerProps {
+  post: PostData;
+  path: string;
+}
+
+export default function PostManager({ post: serverPost, path }: PostManagerProps) {
   // 1. Create a reference to the post using the path passed from server
   const postRef = doc(firestore, path);
 
@@ -38,6 +44,11 @@ export default function PostManager({ post: serverPost, path }) {
           }>
           <HeartBtn postRef={postRef} />
         </AuthCheck>
+        {auth.currentUser?.uid === post.uid && (
+          <Link href={`/admin/${post.slug}`}>
+            <button className="btn-blue">Edit Post</button>
+          </Link>
+        )}
       </aside>
     </main>
   );

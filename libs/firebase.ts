@@ -4,6 +4,7 @@ import { initializeApp } from "firebase/app";
 import { getFirestore, collection, query, where, limit, getDocs, DocumentSnapshot } from "firebase/firestore";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getStorage } from "firebase/storage";
+import { PostData } from "@/types";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -47,10 +48,23 @@ export async function getUserWithUsername(username: string) {
  * Converts a firestore document to JSON
  * @param {DocumentSnapshot} doc
  */
-export function postToJSON(doc: DocumentSnapshot){
+export function postToJSON(doc: DocumentSnapshot): PostData | null {
   const data = doc.data()
-  return{
+  
+  if (!data) return null;
+
+  return {
     ...data,
+    // Explicitly handle fields if they are nested or need transformation
+    title: data.title || '',
+    slug: data.slug || '',
+    username: data.username || '',
+    content: data.content || '',
+    heartCount: data.heartCount || 0,
+    published: data.published || false,
+    uid: data.uid || '',
+    
+    // Crucial for Next.js 16: Serialize Timestamps to numbers
     // Gotcha! firestore timestamp NOT serializable to JSON
     createdAt: data?.createdAt.toMillis(),
     updatedAt: data?.updatedAt.toMillis()

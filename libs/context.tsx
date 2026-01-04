@@ -3,11 +3,20 @@ import { createContext } from "react";
 import { useUserData } from "@/libs/hooks";
 import { User } from "@firebase/auth";
 
+
 type Props = {
     children: React.ReactNode;
 };
 
-export const UserContext = createContext<{ user: undefined | null | {} | User, username: string | null }>({ user: null, username: null });
+interface UserContextType {
+    user: User | null | undefined;
+    username: string | null;
+}
+
+export const UserContext = createContext<UserContextType>({
+    user: null,
+    username: null
+});
 
 export default function AuthProvider({ children }: Props) {
     // const { user, username } = useUserData();

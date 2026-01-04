@@ -10,6 +10,7 @@ import { UserContext } from "@/libs/context"
 import kebabCase from "lodash.kebabcase"
 import toast from "react-hot-toast"
 import styles from './page.module.css'
+import Loader from "@/components/Loader"
 
 export default function AdminPostPage() {
 
@@ -35,11 +36,11 @@ function PostList() {
     // 4. Map the data
         const posts = querySnapshot?.docs.map((doc) => doc.data())
 
-        if (loading) return <h1>Loading...</h1>
+        if (loading) return <Loader show />
         return (
             <div>
                 <h1>Manage your Posts</h1>
-                <PostFeed posts={posts} />
+                <PostFeed posts={posts || []} admin />
             </div>
         )
     }
